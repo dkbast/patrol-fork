@@ -324,7 +324,14 @@ ${generateGroupsCode(testDirectory, [testFilePath]).split('\n').map((e) => '  $e
   String _createTestName(String testDirectory, String relativeTestFilePath) {
     var testName = relativeTestFilePath
         .replaceFirst('$testDirectory${_fs.path.separator}', '')
-        .replaceAll('/', '__');
+        .replaceAll('/', '__')
+        // Dots in path components (e.g. a repo cloned under
+        // `~/src/github.com/<owner>/<repo>`) make the generated import
+        // alias an invalid Dart identifier (`github.com__...`). Replace
+        // every `.` with `_` so the alias compiles regardless of host
+        // path. The alias is internal — never shown to users — so the
+        // mapping is allowed to be lossy.
+        .replaceAll('.', '_');
 
     testName = testName.substring(0, testName.length - 5);
     return testName;
